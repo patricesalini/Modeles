@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LUIZ simulateur</title>
+<meta name="claude:search" content="Parcours pédagogique autour du modèle de dynamique des systèmes LUIZ 5.4 : découvrir le modèle, comprendre ses boucles de rétroaction, simuler la référence, puis gouverner de 2025 à 2100 en choisissant tous les cinq ans une combinaison de politiques, avant un bilan final. Un mode libre garde tous les curseurs avec recalcul immédiat. Jeu sérieux bilingue de politique macroéconomique, climat et légitimité.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eef5f1);--mut:light-dark(#5b6360,#9fb3aa);--em:#00a86b;--pk:light-dark(#ffd6e0,#5a2b39);--pkd:light-dark(#c2185b,#ff8fb0);--line:light-dark(#e4e7e5,#173027);--ref:light-dark(#9aa3a0,#5f7a6f);--card:light-dark(#f6f8f7,#0a1f16);--or:#f59e0b;--rd:#e11d48}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;margin:0}
+button,select,input{font:inherit;color:inherit}
+.btn{border:2px solid var(--ink);background:none;border-radius:8px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--em);border-color:var(--em);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--pkd);outline-offset:2px}
+svg{display:block;width:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{background:var(--em);color:#fff;padding-block:16px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,40px);font-weight:800}
+header p{margin:2px 0 0;font-size:15px;opacity:.92}
+.lang{display:flex;border:2px solid #fff;border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#fff;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.lang button[aria-pressed=true]{background:#fff;color:var(--em)}
+nav.acts{background:var(--ink);padding-inline:max(4vw,16px)}
+nav.acts .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.acts a{flex:none;color:var(--bg);text-decoration:none;padding:12px 14px;font-weight:600;font-size:15px;border-bottom:4px solid transparent;opacity:.75}
+nav.acts a[aria-current=page]{opacity:1;border-bottom-color:var(--em)}
+nav.acts a span{display:inline-block;background:var(--em);color:#fff;border-radius:999px;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+section[data-act]{display:none}section[data-act].on{display:block}
+</style>
+<header class="band"><div class="wrap">
+  <div><h1>LUIZ 5.4</h1><p data-i="sub">Un parcours en cinq actes pour comprendre le modèle, puis gouverner de 2025 à 2100.</p></div>
+  <div class="lang" role="group" aria-label="Langue / Language"><button id="lfr" aria-pressed="true">FR</button><button id="len" aria-pressed="false">EN</button></div>
+</div></header>
+<nav class="acts" aria-label="Actes"><div class="wrap">
+  <a href="#decouvrir" data-a="decouvrir"><span>1</span><b data-i="a1">Découvrir</b></a>
+  <a href="#principes" data-a="principes"><span>2</span><b data-i="a2">Principes</b></a>
+  <a href="#diagrammes" data-a="diagrammes"><span>◇</span><b data-i="a7">Diagrammes</b></a>
+  <a href="#reference" data-a="reference"><span>3</span><b data-i="a3">La référence</b></a>
+  <a href="#gouverner" data-a="gouverner"><span>4</span><b data-i="a4">Gouverner</b></a>
+  <a href="#bilan" data-a="bilan"><span>5</span><b data-i="a5">Bilan</b></a>
+  <a href="#libre" data-a="libre"><span>·</span><b data-i="a6">Mode libre</b></a>
+</div></nav>
+
+<!-- ACT 1 -->
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:clamp(19px,2.2vw,23px);line-height:1.4;margin:0 0 14px}
+.act h2{font-size:clamp(28px,4vw,44px);font-weight:800;margin-bottom:12px}
+.act h3{font-size:19px;font-weight:800;margin:18px 0 6px}
+.act p{max-width:70ch}
+.blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:10px}
+.blocks div{background:var(--card);border-left:4px solid var(--em);padding:10px 12px;border-radius:6px;font-size:15px}
+.blocks b{display:block}
+figure{margin:0}figure img{width:100%;height:auto;border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.next{margin-top:22px}
+</style>
+<section data-act="decouvrir" class="band act"><div class="wrap two">
+  <div id="t1"></div>
+  <figure><img id="ovimg" src="img/fr/overview.png" alt="Vue d'ensemble des blocs du modèle"><figcaption data-i="ovcap">Les sept blocs du modèle et leurs liens.</figcaption></figure>
+</div></section>
+
+<!-- ACT 2 -->
+<style>
+.car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.car figure{flex:0 0 min(100%,620px);scroll-snap-align:start;background:var(--card);padding:12px;border-radius:10px}
+.carnav{display:flex;gap:8px;align-items:center;margin:10px 0}
+.kind{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;color:#fff}
+.kind.r{background:var(--rd)}.kind.b{background:var(--em)}
+</style>
+<section data-act="principes" class="band act"><div class="wrap">
+  <div id="t2"></div>
+  <div class="carnav"><button class="btn" id="cprev" aria-label="Précédent">←</button><button class="btn" id="cnext" aria-label="Suivant">→</button><span id="cpos" style="color:var(--mut);font-size:14px"></span></div>
+  <div class="car" id="car" tabindex="0"></div>
+  <div id="t2b"></div>
+</div></section>
+
+<!-- shared figure styles -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;gap:10px}
+.fig{background:var(--pk);border-radius:12px;padding:12px 14px}
+.fig b{display:block;font-size:clamp(24px,3.2vw,34px);font-weight:800;line-height:1.05}
+.fig span{font-size:14px}
+.fig small{display:block;color:var(--mut);font-size:13px}
+.fig.leg{background:var(--card);border:2px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}
+.dot{width:34px;height:34px;border-radius:50%;grid-row:span 3;box-shadow:0 0 0 4px var(--bg),0 0 14px currentColor}
+.dot.g{background:var(--em);color:var(--em)}.dot.o{background:var(--or);color:var(--or)}.dot.r{background:var(--rd);color:var(--rd)}
+.legd{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.legd i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px 26px;margin-top:18px}
+.ch h3{font-size:17px;font-weight:800;margin:0}
+.ch p{margin:2px 0 4px;font-size:13px;color:var(--mut)}
+.main h2{font-size:clamp(22px,3vw,32px);font-weight:800;margin-bottom:6px}
+.note{color:var(--mut);font-size:14px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+thead th{border-bottom:2px solid var(--ink);font-size:14px}
+td.d{color:var(--pkd);font-weight:600}
+</style>
+
+<!-- DIAGRAMS -->
+<style>
+.dg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:start}
+@media(max-width:900px){.dg{grid-template-columns:minmax(0,1fr)}}
+.dgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.dgbar .btn{padding:6px 12px;min-height:40px;font-size:14px}
+.dgbar .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dgsearch{min-height:40px;font-size:16px;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);width:min(100%,260px)}
+.canvas{position:relative;border:2px solid var(--line);border-radius:10px;background:#fff;height:min(72vh,760px);overflow:hidden;touch-action:none;cursor:grab}
+.canvas svg{width:100%;height:100%}
+.canvas text{font:11px "Schibsted Grotesk",Arial,sans-serif;fill:#1a237e}
+.canvas .al text{fill:#777;font-style:italic}
+.canvas .el{cursor:pointer}
+.canvas .el.sel circle,.canvas .el.sel rect{stroke:#c2185b;stroke-width:3}
+.canvas .el.hit circle,.canvas .el.hit rect{fill:#ffd6e0}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:8px;border:2px solid #0b0b0b;background:#fff;color:#0b0b0b;font-weight:800;cursor:pointer}
+.side{background:var(--card);border-radius:10px;padding:14px;min-height:200px}
+.side h3{font-size:19px;font-weight:800;margin:0 0 4px}
+.side .kindt{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--em);border-radius:999px;padding:1px 8px;margin-bottom:8px}
+.side pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px;margin:4px 0 10px}
+.side p{font-size:14px;margin:4px 0 10px}
+.side .lbl{font-size:12px;color:var(--mut);font-weight:600;margin-top:6px}
+</style>
+<section data-act="diagrammes" class="band act"><div class="wrap">
+  <div id="t7"></div>
+  <div class="dgbar" id="dgmods"></div>
+  <div class="dgbar"><input id="dgq" class="dgsearch" type="search" list="dglist" placeholder="Rechercher une variable"><datalist id="dglist"></datalist><span id="dghits" style="color:var(--mut);font-size:14px"></span></div>
+  <div class="dg">
+    <div class="canvas" id="dgc"><svg id="dgsvg" role="img" aria-label="Stock and flow diagram"><g id="dgg"></g></svg>
+      <div class="zoom"><button id="zin" aria-label="Zoom +">+</button><button id="zout" aria-label="Zoom −">−</button><button id="zfit" aria-label="Fit">⤢</button></div></div>
+    <aside class="side" id="dgside"></aside>
+  </div>
+</div></section>
+
+<!-- ACT 3 -->
+<section data-act="reference" class="band act"><div class="wrap">
+  <div id="t3"></div>
+  <div class="hero" style="margin-top:14px">
+    <div class="main"><h2 data-i="gdp">PIB réel</h2><svg id="rbig" height="300" role="img" aria-label="Real GDP, baseline"></svg>
+      <div class="legd"><span><i style="background:var(--ref)"></i><span data-i="refl">Référence</span></span><span><i style="background:var(--pkd);height:10px;width:3px"></i><span data-i="def">Défaut souverain</span></span><span><i style="background:var(--line);height:10px;width:2px"></i><span data-i="mand">Fin de mandat (tous les 5 ans)</span></span></div></div>
+    <div class="figs" id="rfigs"></div>
+  </div>
+  <div id="rtext"></div>
+  <div class="grid" id="rgrid"></div>
+</div></section>
+
+<!-- ACT 4 -->
+<style>
+.yearbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:4px 0 14px}
+.yearbar .big{font-size:clamp(28px,4vw,42px);font-weight:800}
+.prog{flex:1 1 240px;height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.prog div{height:100%;background:var(--em)}
+.panel{background:var(--card);border-radius:12px;padding:16px;margin-top:18px}
+.panel h2{font-size:clamp(20px,2.6vw,28px);font-weight:800}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:12px}
+.grp h3{font-size:17px;font-weight:800;margin:0 0 2px}
+.grp>p{font-size:13px;color:var(--mut);margin:0 0 8px}
+.lv{border-top:2px solid var(--line);padding:8px 0}
+.lv.on{border-top-color:var(--em)}
+.lv.off{opacity:.5}
+.lv .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lv label{font-weight:600;font-size:15px}
+.lv output{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lv input[type=range]{width:100%;height:32px;accent-color:var(--em)}
+.lv small{display:block;font-size:13px;color:var(--mut)}
+.lv small.w{color:var(--pkd);font-weight:600}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.confirm{background:var(--pk);border-radius:10px;padding:10px 14px}
+.log td,.log th{font-size:14px;text-align:left}
+</style>
+<section data-act="gouverner" class="band act"><div class="wrap">
+  <div id="t4"></div>
+  <div class="yearbar"><span class="big" id="gyear">2025</span><div class="prog"><div id="gprog" style="width:0%"></div></div><span id="gstep" style="color:var(--mut)"></span></div>
+  <div class="hero">
+    <div class="main"><h2 data-i="gdp">PIB réel</h2><svg id="gbig" height="300" role="img" aria-label="Real GDP, your government"></svg>
+      <div class="legd"><span><i style="background:var(--em)"></i><span data-i="you">Votre gouvernement</span></span><span><i style="background:var(--ref)"></i><span data-i="refl">Référence</span></span><span><i style="background:var(--pkd);height:10px;width:3px"></i><span data-i="def">Défaut souverain</span></span><span><i style="background:var(--line);height:10px;width:2px"></i><span data-i="mand">Fin de mandat (tous les 5 ans)</span></span></div></div>
+    <div class="figs" id="gfigs"></div>
+  </div>
+  <div class="panel" id="gpanel">
+    <h2 id="gptitle"></h2>
+    <p class="note" data-i="gphelp">Réglez les leviers pour les cinq prochaines années. Un levier laissé à sa position de départ (« aucune mesure ») n'agit pas. Les décisions validées sont définitives.</p>
+    <div class="groups" id="ggroups"></div>
+    <div class="go"><button class="btn pri" id="gnext"></button><span id="gconf"></span></div>
+  </div>
+  <div class="grid" id="ggrid"></div>
+  <h3 style="margin-top:24px" data-i="logt">Vos décisions</h3>
+  <div class="scroll"><table class="log" id="glog"></table></div>
+</div></section>
+
+<!-- ACT 5 -->
+<section data-act="bilan" class="band act"><div class="wrap">
+  <div id="t5"></div>
+  <div id="bwrap"></div>
+</div></section>
+
+<!-- FREE MODE -->
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.pick label{font-weight:600}
+select{min-height:44px;font-size:16px;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);max-width:100%}
+.live{display:inline-block;background:var(--em);color:#fff;font-weight:600;padding:6px 12px;border-radius:8px;margin:0 0 14px}
+.busy{font-size:13px;color:var(--mut);min-height:20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);margin:22px 0 18px}
+.tabs button{border:0;background:none;padding:10px 14px;min-height:44px;font-weight:600;cursor:pointer;border-radius:8px 8px 0 0}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.ctls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.ctl{border-top:2px solid var(--line);padding-top:10px}
+.ctl.mod{border-top-color:var(--em)}
+.ctl .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ctl label{font-weight:600;font-size:15px}
+.ctl output{font-weight:800;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--em)}
+.ctl p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.ctl details summary{cursor:pointer;font-size:13px;color:var(--mut);min-height:28px}
+.ctl .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ctl .seg button{border:2px solid var(--ink);background:none;border-radius:8px;padding:6px 10px;min-height:40px;cursor:pointer;font-size:14px}
+.ctl .seg button[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#fff}
+.ctl .rq{font-size:13px;font-weight:600;margin:4px 0 0;color:var(--em)}
+.ctl.off{opacity:.55}.ctl.off .rq{color:var(--pkd);opacity:1}
+.warn{background:var(--pk);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.regs{display:grid;gap:8px;margin-top:8px}
+.reg{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.reg .bar{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--line)}
+.reg .bar div{height:100%;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-left:calc(11em + 10px)}
+@media(max-width:600px){.reg{grid-template-columns:minmax(0,1fr)}.axis{margin-left:0}}
+</style>
+<section data-act="libre" class="band act"><div class="wrap">
+  <p class="live" data-i="live">Les courbes et les chiffres se recalculent aussitôt, dès que vous bougez un curseur ou cliquez sur un bouton.</p>
+  <div class="hero">
+    <div class="main">
+      <div class="pick"><label for="preset" data-i="presetL">Scénario prédéfini</label><select id="preset"></select><button id="reset" class="btn" data-i="reset">Réinitialiser</button></div>
+      <h2 data-i="gdp">PIB réel</h2>
+      <p class="note" id="presetNote"></p>
+      <svg id="big" height="300" role="img" aria-label="Real GDP"></svg>
+      <div class="legd"><span><i style="background:var(--em)"></i><span data-i="yours">Votre scénario</span></span><span><i style="background:var(--ref)"></i><span data-i="refl">Référence</span></span><span><i style="background:var(--pkd);height:10px;width:3px"></i><span data-i="def">Défaut souverain</span></span><span><i style="background:var(--line);height:10px;width:2px"></i><span data-i="mand">Fin de mandat (tous les 5 ans)</span></span></div>
+      <div class="busy" id="busy"></div>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="tabs" role="tablist"><button role="tab" id="t5b" aria-selected="true" data-i="tab5">Régimes (page 5)</button><button role="tab" id="t3b" aria-selected="false" data-i="tab3">Hypothèses et leviers (page 3)</button></div>
+  <p class="warn" id="warn" hidden></p>
+  <div class="ctls" id="ctls"></div>
+  <h3 style="margin-top:26px" data-i="regs">Régimes en vigueur dans votre scénario</h3>
+  <div class="regs" id="regs"></div>
+  <div class="axis"><span>2025</span><span>2050</span><span>2075</span><span>2100</span></div>
+  <div class="grid" id="grid"></div>
+  <h3 style="margin-top:26px" data-i="tab">Synthèse, à la manière du tableau 3.2</h3>
+  <div class="scroll"><table id="tbl"></table></div>
+</div></section>
+
+<style>footer.band{font-size:14px;color:var(--mut)}</style>
+<footer class="band"><div class="wrap"><p data-i="foot">Moteur : équations de Luiz_ModelArch_5.4_EN_Lissee compilées en JavaScript (Euler, pas de 1/32 an). Sur les 10 scénarios prédéfinis, les indicateurs du tableau 3.2 coïncident avec la simulation Stella à 10⁻¹³ près. Votre partie et vos réglages se gardent dans ce navigateur.</p></div></footer>
+
+<script src="luiz_engine.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const E=window.LUIZ, CTL=window.CTL, OUTL=window.OUTL, LAB=window.LAB;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='fr';
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=(x,d)=>(Math.abs(x)<1e-9?0:Number(x)).toLocaleString(lang==='fr'?'fr-FR':'en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const tr=(fr,en)=>lang==='fr'?fr:en;
+
+/* ---------- texts ---------- */
+const T={
+fr:{sub:"Un parcours en cinq actes pour comprendre le modèle, puis gouverner de 2025 à 2100.",a1:"Découvrir",a2:"Principes",a3:"La référence",a4:"Gouverner",a5:"Bilan",a6:"Mode libre",a7:"Diagrammes",ovcap:"Les sept blocs du modèle et leurs liens.",gdp:"PIB réel",refl:"Référence",def:"Défaut souverain",mand:"Fin de mandat (tous les 5 ans)",you:"Votre gouvernement",yours:"Votre scénario",logt:"Vos décisions",
+ gphelp:"Réglez les leviers pour les cinq prochaines années. Un levier laissé à sa position de départ (« aucune mesure ») n'agit pas. Les décisions validées sont définitives.",
+ live:"Les courbes et les chiffres se recalculent aussitôt, dès que vous bougez un curseur ou cliquez sur un bouton.",presetL:"Scénario prédéfini",reset:"Réinitialiser",tab5:"Régimes (page 5)",tab3:"Hypothèses et leviers (page 3)",regs:"Régimes en vigueur dans votre scénario",tab:"Synthèse, à la manière du tableau 3.2",
+ foot:"Moteur : équations de Luiz_ModelArch_5.4_EN_Lissee compilées en JavaScript (Euler, pas de 1/32 an). Sur les 10 scénarios prédéfinis, les indicateurs du tableau 3.2 coïncident avec la simulation Stella à 10⁻¹³ près. Votre partie et vos réglages se gardent dans ce navigateur."},
+en:{sub:"A five-act path to understand the model, then govern from 2025 to 2100.",a1:"Discover",a2:"Principles",a3:"The baseline",a4:"Govern",a5:"Review",a6:"Free mode",a7:"Diagrams",ovcap:"The model's seven blocks and their links.",gdp:"Real GDP",refl:"Baseline",def:"Sovereign default",mand:"End of term (every 5 years)",you:"Your government",yours:"Your scenario",logt:"Your decisions",
+ gphelp:"Set the levers for the next five years. A lever left at its starting position (“no measure”) does not act. Validated decisions are final.",
+ live:"Curves and figures recompute at once, as soon as you move a slider or click a button.",presetL:"Scenario preset",reset:"Reset",tab5:"Regimes (page 5)",tab3:"Hypotheses and levers (page 3)",regs:"Regimes running in your scenario",tab:"Summary, in the style of Table 3.2",
+ foot:"Engine: equations of Luiz_ModelArch_5.4_EN_Lissee compiled to JavaScript (Euler, step 1/32 year). On the 10 presets, the Table 3.2 indicators match the Stella simulation to 1e-13. Your game and settings are kept in this browser."}};
+
+const ACT1={fr:`<h2>Acte 1 · Découvrir le modèle</h2>
+<p class="lead">LUIZ simule, de 2025 à 2100, une économie qui doit financer sa transition climatique dans un monde plus chaud, plus inégal et plus fragmenté.</p>
+<p>C'est un modèle de dynamique des systèmes : des stocks (capital, dette, patrimoine, connaissances, températures…) que des flux remplissent ou vident, et des boucles de rétroaction qui relient ces stocks entre eux. Il distingue deux secteurs productifs, l'un « vert », l'autre « brun », et deux groupes de ménages, les riches et les modestes.</p>
+<h3>Sept blocs</h3>
+<div class="blocks">
+<div><b>Croissance et innovation</b>Capital vert et brun, connaissances, productivité, emploi, salaires et profits.</div>
+<div><b>Climat et budget carbone</b>Réchauffement selon la trajectoire mondiale (SSP), dommages, émissions, prix du carbone.</div>
+<div><b>Banques et crédit</b>Prêts aux deux secteurs, fonds propres, probabilités de défaut, rationnement du crédit.</div>
+<div><b>Prix et policy mix</b>Inflation, taux directeur, crédibilité de la banque centrale, dette publique, prime de risque, défaut souverain.</div>
+<div><b>Patrimoine et pouvoir</b>Revenus et patrimoines des riches et des modestes, impôts, pouvoir politique des plus riches.</div>
+<div><b>Mécontentement et fragmentation</b>Inégalités, chômage, charge carbone : ils nourrissent le mécontentement, qui ronge la légitimité. Coopération internationale.</div>
+<div><b>Politiques</b>Les choix monétaires, budgétaires, financiers, fiscaux et sociaux, qui agissent sur tous les autres blocs.</div>
+</div>
+<p class="next"><a class="btn pri" href="#principes">Acte 2 · Les principes →</a></p>`,
+en:`<h2>Act 1 · Discover the model</h2>
+<p class="lead">LUIZ simulates, from 2025 to 2100, an economy that must finance its climate transition in a hotter, more unequal and more fragmented world.</p>
+<p>It is a system dynamics model: stocks (capital, debt, wealth, knowledge, temperature…) filled or emptied by flows, and feedback loops linking those stocks. It distinguishes two productive sectors, “green” and “brown”, and two household groups, rich and poor.</p>
+<h3>Seven blocks</h3>
+<div class="blocks">
+<div><b>Growth and innovation</b>Green and brown capital, knowledge, productivity, employment, wages and profits.</div>
+<div><b>Climate and carbon budget</b>Warming along the global path (SSP), damages, emissions, carbon price.</div>
+<div><b>Banks and credit</b>Loans to both sectors, bank equity, default probabilities, credit rationing.</div>
+<div><b>Prices and policy mix</b>Inflation, policy rate, central-bank credibility, public debt, risk premium, sovereign default.</div>
+<div><b>Wealth and power</b>Incomes and wealth of rich and poor households, taxes, political power of the rich.</div>
+<div><b>Discontent and fragmentation</b>Inequality, unemployment and carbon burden feed discontent, which erodes legitimacy. International cooperation.</div>
+<div><b>Policies</b>Monetary, fiscal, financial, tax and social choices, which act on all other blocks.</div>
+</div>
+<p class="next"><a class="btn pri" href="#principes">Act 2 · Principles →</a></p>`};
+
+const LOOPS=[['wageprice','r','R1','spirale prix-salaires','wage-price spiral'],['multiplier','r','R2','multiplicateur','multiplier'],['bank','r','R3','accélérateur de crédit','credit accelerator'],['snowball','r','R4','boule de neige de la dette','debt snowball'],['confidence','r','R5','spirale de défiance','confidence spiral'],['power','r','R6','richesse et pouvoir','wealth and power'],['climate','r','R7','cercle vicieux climat-budget','climate-budget vicious circle'],['austerity','r','R8','une austérité qui se défait','self-defeating austerity'],['default','r','R9','panique, défaut, rechute','panic, default, relapse'],['monetary','b','B1','frein monétaire','monetary brake'],['fiscalrule','b','B2','règle budgétaire','fiscal rule'],['carbon','b','B3','rejet de la taxe carbone','carbon tax backlash'],['green','b','B4','la bosse verte se rembourse','the green hump repays itself']];
+const ACT2={fr:[`<h2>Acte 2 · Les principes</h2>
+<p class="lead">Le comportement du modèle naît de boucles de rétroaction. Les boucles <b>R</b> (renforçantes) amplifient un écart ; les boucles <b>B</b> (équilibrantes) le corrigent.</p>
+<p>Faites défiler les treize boucles principales. Chaque flèche porte le sens de l'effet : + (dans le même sens) ou − (en sens inverse).</p>`,
+`<h3>Quatre règles à garder en tête pour gouverner</h3>
+<p><b>Les politiques montent en charge.</b> Une mesure adoptée ne joue pas tout de suite à plein : elle s'installe progressivement sur plusieurs années.</p>
+<p><b>La légitimité est une contrainte.</b> Le mécontentement social (inégalités, chômage, charge carbone des ménages modestes) fait baisser la légitimité ; quand elle passe sous son plancher (0,35), l'effort budgétaire s'arrête et la volonté de réguler faiblit.</p>
+<p><b>Le défaut souverain guette.</b> Quand la prime de risque dépasse son seuil alors que le filet de sécurité de la banque centrale est épuisé, l'État fait défaut : la dette subit une décote et la production chute.</p>
+<p><b>Le monde extérieur pèse.</b> La coopération internationale et la trajectoire climatique mondiale s'imposent à l'économie nationale.</p>
+<p class="next"><a class="btn pri" href="#reference">Acte 3 · La référence →</a></p>`],
+en:[`<h2>Act 2 · Principles</h2>
+<p class="lead">The model's behaviour comes from feedback loops. <b>R</b> loops (reinforcing) amplify a gap; <b>B</b> loops (balancing) correct it.</p>
+<p>Scroll through the thirteen main loops. Each arrow carries the sign of the effect: + (same direction) or − (opposite direction).</p>`,
+`<h3>Four rules to keep in mind when governing</h3>
+<p><b>Policies phase in.</b> An adopted measure does not act at full strength at once: it builds up over several years.</p>
+<p><b>Legitimacy is a constraint.</b> Social discontent (inequality, unemployment, carbon burden on poorer households) lowers legitimacy; below its floor (0.35), the fiscal effort stops and the will to regulate weakens.</p>
+<p><b>Sovereign default looms.</b> When the risk premium exceeds its threshold while the central-bank backstop is exhausted, the state defaults: debt takes a haircut and output falls.</p>
+<p><b>The outside world matters.</b> International cooperation and the global climate path are imposed on the national economy.</p>
+<p class="next"><a class="btn pri" href="#reference">Act 3 · The baseline →</a></p>`]};
+
+/* ---------- simulation helpers ---------- */
+const CH=[
+ {k:'u',s:[['Unemployment rate',100]],fr:'Chômage',en:'Unemployment',unit:'%'},
+ {k:'pi',s:[['Inflation',100],['Policy rate',100]],fr:'Inflation et taux directeur',en:'Inflation and policy rate',unit:'%',lab:{fr:['inflation','taux directeur'],en:['inflation','policy rate']}},
+ {k:'d',s:[['Debt ratio',100],['Green debt ratio',100]],fr:'Dette publique et dette verte',en:'Public debt and green debt',unit:'% du PIB',lab:{fr:['dette totale','dette verte'],en:['total debt','green debt']}},
+ {k:'fp',s:[['Fiscal premium',100]],fr:'Prime budgétaire',en:'Fiscal premium',unit:'pts'},
+ {k:'leg',s:[['Legitimacy',100]],fr:'Légitimité',en:'Legitimacy',unit:'%',band:true},
+ {k:'dis',s:[['Social discontent',1]],fr:'Mécontentement social',en:'Social discontent',unit:''},
+ {k:'cred',s:[['Credibility',1]],fr:'Crédibilité de la banque centrale',en:'Central-bank credibility',unit:'0-1'},
+ {k:'em',s:[['Total emissions',1]],fr:'Émissions totales',en:'Total emissions',unit:''},
+ {k:'gw',s:[['Global warming',1]],fr:'Réchauffement mondial',en:'Global warming',unit:'°C'},
+ {k:'cp',s:[['Carbon price',1]],fr:'Prix du carbone',en:'Carbon price',unit:'cu/t'},
+ {k:'coop',s:[['Cooperation',1]],fr:'Coopération internationale',en:'International cooperation',unit:'0-1'},
+ {k:'ws',s:[['Wage share',100]],fr:'Part des salaires',en:'Wage share',unit:'%'},
+ {k:'tw',s:[['Top wealth share',100]],fr:'Part du patrimoine des riches',en:'Top wealth share',unit:'%'},
+ {k:'cbb',s:[['Central bank bonds',1]],fr:'Obligations à la banque centrale',en:'Central bank bonds',unit:''}];
+const SMALL=['u','pi','d','fp','leg','em'];
+const REG=[['MP switch',{fr:'Monétaire',en:'Monetary'},[1,2]],['BS switch',{fr:'Filet de sécurité',en:'Backstop'},[0,1,2]],['FP switch',{fr:'Budgétaire',en:'Fiscal'},[1,2]],['CA switch',{fr:'Crédit',en:'Credit'},[1,2,3]],['PE switch',{fr:'Économie politique',en:'Political economy'},[1,2,3]],['SC switch',{fr:'Compensation',en:'Compensation'},[1,2]],['Coop scenario',{fr:'Coopération',en:'Cooperation'},[1,2,3,4]],['Climate path',{fr:'Climat (SSP)',en:'Climate (SSP)'},[1,2,3,4]],['IMF programme',{fr:'Programme FMI',en:'IMF programme'},[0,1]]];
+const REC=['Real GDP','Default done','Total emissions','Global warming',...new Set(CH.flatMap(c=>c.s.map(x=>x[0]))),...REG.map(r=>r[0])];
+const COL=['#7d8b86','#00a86b','#c2185b','#1f6feb'];
+const sim=(p,sc)=>E.run(p,REC,8,sc);
+const REF=sim({});
+const idxY=(r,y)=>r.time.findIndex(t=>Math.abs(t-y)<1e-9);
+const at=(r,n,y,k=1)=>k*r[n][idxY(r,y)];
+const avg=(r,n,k=1)=>{let s=0,c=0;r.time.forEach((t,i)=>{if(t>=2091-1e-9&&Math.abs(t-Math.round(t))<1e-9){s+=r[n][i];c++}});return k*s/c};
+const defaults=(r,upto=2100)=>{const d=r['Default done'],y=[];for(let i=1;i<d.length;i++) if(r.time[i]<=upto+1e-9&&d[i]>d[i-1]+0.5) y.push(Math.round(r.time[i]));return y};
+const cut=(r,upto)=>{const n=r.time.findIndex(t=>t>upto+1e-9);return n<0?r.time.length:n};
+const light=v=>v>=0.5?'g':v>=0.45?'o':'r';
+const lightTxt=v=>v>=0.5?tr('solide','solid'):v>=0.45?tr('fragile','fragile'):tr('en crise','in crisis');
+
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const f=x/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+function chart(svg,series,o){
+  o=o||{}; const W=svg.clientWidth||600, H=+svg.getAttribute('height'), m={l:46,r:12,t:10,b:24};
+  const all=series.flatMap(s=>s.y).filter(Number.isFinite); if(!all.length){svg.innerHTML='';return}
+  let lo=Math.min(...all), hi=Math.max(...all); if(o.band){lo=Math.min(lo,40);hi=Math.max(hi,55)} if(o.zero&&lo>0) lo=0; if(hi-lo<1e-9){hi+=1;lo-=1}
+  const pad=(hi-lo)*.06; if(lo!==0) lo-=pad; hi+=pad;
+  const X=x=>m.l+(x-2025)/75*(W-m.l-m.r), Y=y=>m.t+(hi-y)/(hi-lo)*(H-m.t-m.b);
+  let g='';
+  if(o.band){g+=`<rect x="${m.l}" width="${W-m.l-m.r}" y="${Y(50)}" height="${Math.max(0,Y(45)-Y(50))}" fill="var(--or)" opacity=".18"/><rect x="${m.l}" width="${W-m.l-m.r}" y="${Y(45)}" height="${Math.max(0,Y(lo)-Y(45))}" fill="var(--rd)" opacity=".10"/>`}
+  for(let y=2030;y<2100;y+=5) g+=`<line x1="${X(y)}" x2="${X(y)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)" stroke-width="${o.now&&y<=o.now?2:1}"/>`;
+  const step=niceStep((hi-lo)/4);for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step) g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${fmt(v,step<1?(step<0.1?2:1):0)}</text>`;
+  g+=[2025,2050,2075,2100].map(y=>`<text x="${X(y)}" y="${H-6}" text-anchor="${y===2025?'start':y===2100?'end':'middle'}" font-size="12" fill="var(--mut)">${y}</text>`).join('');
+  (o.marks||[]).forEach(y=>{g+=`<line x1="${X(y)}" x2="${X(y)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--pkd)" stroke-width="2" stroke-dasharray="3 3"/>`});
+  if(o.now&&o.now<2100) g+=`<line x1="${X(o.now)}" x2="${X(o.now)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="2"/><text x="${X(o.now)+4}" y="${m.t+12}" font-size="12" font-weight="600" fill="var(--ink)">${o.now}</text>`;
+  series.forEach(s=>{if(!s.y.length) return; const d=s.y.map((y,i)=>(i?'L':'M')+X(s.t[i]).toFixed(1)+' '+Y(y).toFixed(1)).join('');g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" ${s.dash?'stroke-dasharray="5 4"':''}/>`;
+    if(s.lab){const i=s.y.length-1;g+=`<text x="${Math.min(X(s.t[i]),W-m.r)}" y="${Y(s.y[i])-6}" text-anchor="end" font-size="12" font-weight="600" fill="${s.c}">${esc(s.lab)}</text>`}});
+  svg.innerHTML=g;
+}
+function smallCharts(host,r,keys,upto,refFull){
+  host.innerHTML=keys.map(k=>{const c=CH.find(c=>c.k===k);return `<div class="ch"><h3>${esc(c[lang])}</h3><p>${esc(c.unit)}</p><svg data-k="${k}" height="180" role="img" aria-label="${esc(c.en)}"></svg></div>`}).join('');
+  const dY=r?defaults(r,upto):defaults(REF);
+  host.querySelectorAll('svg').forEach(svg=>{const c=CH.find(c=>c.k===svg.dataset.k), S=[];
+    c.s.forEach(([n,k],j)=>{ if(refFull!==false) S.push({t:REF.time,y:REF[n].map(x=>x*k),c:'var(--ref)',w:1.5,dash:j>0,lab:r?'':(c.lab?c.lab[lang][j]:'')});
+      if(r){const N=cut(r,upto);S.push({t:r.time.slice(0,N),y:r[n].slice(0,N).map(x=>x*k),c:j?'var(--pkd)':'var(--em)',w:2.5,lab:c.lab?c.lab[lang][j]:''})}});
+    chart(svg,S,{zero:!c.band,band:c.band,marks:dY,now:upto})});
+}
+function legCard(v,cap,sub){return `<div class="fig leg"><i class="dot ${light(v)}" aria-hidden="true"></i><span>${esc(cap)}</span><b>${fmt(100*v,1)} %</b><small>${esc(lightTxt(v))}${sub?' · '+esc(sub):''}</small></div>`}
+function card(a,b,c){return `<div class="fig"><span>${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></div>`}
+
+/* ---------- Act 3: baseline ---------- */
+function renderRef(){
+  const dR=defaults(REF), leg=REF['Legitimacy'], minL=Math.min(...leg), yMin=Math.round(REF.time[leg.indexOf(minL)]);
+  const first45=REF.time.find((t,i)=>leg[i]<0.45);
+  $('t3').innerHTML=tr(`<h2>Acte 3 · La référence</h2><p class="lead">Voici ce qui arrive si l'on ne change rien : aucune politique nouvelle, une coopération internationale au statu quo et la trajectoire climatique qui lui correspond.</p>`,`<h2>Act 3 · The baseline</h2><p class="lead">This is what happens if nothing changes: no new policy, international cooperation at the status quo and the matching climate path.</p>`);
+  chart($('rbig'),[{t:REF.time,y:REF['Real GDP'],c:'var(--ref)',w:3}],{marks:dR});
+  $('rfigs').innerHTML=card(tr('PIB réel, moyenne 2091-2100','Real GDP, average 2091-2100'),fmt(avg(REF,'Real GDP'),1),tr('indice 100 en 2025','index 100 in 2025'))
+   +card(tr('Chômage 2091-2100','Unemployment 2091-2100'),fmt(avg(REF,'Unemployment rate',100),1)+' %','')
+   +card(tr('Dette publique en 2050','Public debt in 2050'),fmt(at(REF,'Debt ratio',2050,100),0)+' %',tr('du PIB','of GDP'))
+   +card(tr('Défauts souverains','Sovereign defaults'),String(dR.length),dR.join(', '))
+   +legCard(at(REF,'Legitimacy',2100),tr('Légitimité en 2100','Legitimacy in 2100'),tr('minimum ','minimum ')+fmt(100*minL,1)+' % ('+yMin+')');
+  $('rtext').innerHTML=tr(`<h3>Ce qu'il faut observer</h3><p>La dette publique dépasse ${fmt(at(REF,'Debt ratio',2050,100),0)} % du PIB en 2050. La prime de risque s'envole, le filet de sécurité s'épuise et l'État fait défaut ${dR.length} fois (${dR.join(', ')}) : à chaque fois la dette est allégée, puis elle se reconstitue (boucle R9). Le chômage s'installe vers ${fmt(avg(REF,'Unemployment rate',100),0)} %. La légitimité ${first45?`passe sous 45 % dès ${Math.round(first45)}`:'reste au-dessus de 45 %'} et tombe à ${fmt(100*minL,0)} % en ${yMin}.</p><p>À vous de faire mieux. <a class="btn pri" href="#gouverner">Acte 4 · Gouverner →</a></p>`,
+   `<h3>What to look for</h3><p>Public debt exceeds ${fmt(at(REF,'Debt ratio',2050,100),0)}% of GDP in 2050. The risk premium soars, the backstop runs out and the state defaults ${dR.length} times (${dR.join(', ')}): each time debt is cut, then rebuilds (loop R9). Unemployment settles near ${fmt(avg(REF,'Unemployment rate',100),0)}%. Legitimacy ${first45?`falls below 45% as early as ${Math.round(first45)}`:'stays above 45%'} and drops to ${fmt(100*minL,0)}% in ${yMin}.</p><p>Your turn to do better. <a class="btn pri" href="#gouverner">Act 4 · Govern →</a></p>`);
+  smallCharts($('rgrid'),null,SMALL,null);
+}
+
+/* ---------- Act 4: game ---------- */
+// lever: n model param, off = "no measure" value, trig = regime it switches on, need = condition to act
+const GG=[
+ {g:'mon',fr:'Politique monétaire',en:'Monetary policy',hfr:"Une bande de tolérance ou une part de chocs ignorée fait passer la banque centrale au ciblage adaptatif.",hen:"A tolerance band or a look-through share moves the central bank to adaptive targeting.",L:[
+   {n:'Inflation target',off:0.02,min:0,max:0.05,st:0.0025,always:1,pct:1},
+   {n:'Tolerance band',off:0,min:0,max:0.03,st:0.001,trig:'MP2',pct:1},
+   {n:'Look through share',off:0,min:0,max:1,st:0.05,trig:'MP2'}]},
+ {g:'bs',fr:'Filet de sécurité de la banque centrale',en:'Central-bank backstop',hfr:"La banque centrale achète des obligations quand la prime atteint ce palier.",hen:"The central bank buys bonds when the premium reaches this step.",L:[
+   {n:'BS1 step1',off:0,label:{fr:'Seuil d’intervention (prime de risque)',en:'Intervention threshold (risk premium)'},vals:[0,0.02,0.03,0.04,0.05,0.06,0.075,0.1,0.125,0.15],trig:'BS1',pct:1,none:{fr:'aucun filet',en:'no backstop'}}]},
+ {g:'fp',fr:'Politique budgétaire',en:'Fiscal policy',hfr:"Une enveloppe verte remplace la règle d'austérité par une bosse de dette verte ; sans elle, la consolidation s'applique.",hen:"A green envelope replaces the austerity rule with a green debt hump; without it, consolidation applies.",L:[
+   {n:'Green envelope',off:0,min:0,max:0.04,st:0.005,trig:'FP2',pct:1},
+   {n:'Debt floor',off:0.3,min:0.2,max:0.6,st:0.05,need:'FP2',pct:1},
+   {n:'Consolidation speed',off:0.004,min:0,max:0.01,st:0.0005,need:'FP1',pct:1},
+   {n:'Consolidation cap',off:0.06,min:0,max:0.08,st:0.005,need:'FP1',pct:1},
+   {n:'VAT share of effort',off:0.3,min:0,max:1,st:0.05,need:'FP1'}]},
+ {g:'ca',fr:'Crédit et finance verte',en:'Credit and green finance',hfr:"Chacun de ces leviers met en place une régulation climatique du crédit ; la ligne verte ajoute un refinancement des prêts verts par la banque centrale.",hen:"Each of these levers sets up climate regulation of credit; the green line adds central-bank refinancing of green loans.",L:[
+   {n:'Climate capital addon',off:0,min:0,max:0.2,st:0.005,trig:'CA2',pct:1},
+   {n:'Brown risk weight penalty',off:0,min:0,max:1,st:0.05,trig:'CA2'},
+   {n:'Brown exposure cap',off:100,vals:[100,8,6,5,4.5,4,3,2],trig:'CA2',none:{fr:'aucun plafond',en:'no cap'},suf:'×'},
+   {n:'Transition regulation intensity',off:0,min:0,max:1,st:0.05,trig:'CA2'},
+   {n:'Green line share',off:0,min:0,max:1,st:0.05,trig:'CA3'},
+   {n:'Green line discount',off:0.015,min:0,max:0.1,st:0.005,need:'CA3',pct:1}]},
+ {g:'pe',fr:'Fiscalité et économie politique',en:'Taxation and political economy',hfr:"Taxer les hauts revenus ou le patrimoine ; les trois derniers leviers y ajoutent une volonté politique de réguler.",hen:"Tax top incomes or wealth; the last three levers add a political will to regulate.",L:[
+   {n:'Top tax rate lever',off:0.4,min:0.4,max:0.55,st:0.01,trig:'PE2',pct:1},
+   {n:'Zucman rate',off:0,min:0,max:0.03,st:0.001,trig:'PE2',pct:1},
+   {n:'Brown ban share',off:0,min:0,max:1,st:0.05,trig:'PE3'},
+   {n:'Lobbying limits',off:0,min:0,max:1,st:0.05,trig:'PE3'},
+   {n:'Political will',off:0,min:0,max:1,st:0.05,trig:'PE3'}]},
+ {g:'sc',fr:'Compensation sociale',en:'Social compensation',hfr:"Reverser aux ménages modestes une part de leur coût carbone, au lieu de subventionner les carburants.",hen:"Pay back part of poorer households' carbon cost, instead of subsidising fuel.",L:[
+   {n:'Compensation share',off:0,min:0,max:1,st:0.05,trig:'SC2'}]},
+ {g:'w',fr:'Coopération internationale',en:'International cooperation',hfr:"L'orientation diplomatique du gouvernement ; la trajectoire climatique mondiale la suit.",hen:"The government's diplomatic stance; the global climate path follows it.",L:[
+   {n:'Coop manual',off:2,vals:[1,2,3,4],names:{fr:['coopératif','statu quo','fragmenté','choc'],en:['cooperative','status quo','fragmented','shock']},label:{fr:'Coopération',en:'Cooperation'}}]}];
+const LV=GG.flatMap(g=>g.L.map(l=>(l.g=g.g,l)));
+const lvName=l=>l.label?l.label[lang]:(lang==='fr'?(LAB[l.n]||{}).fr||l.n:l.n);
+const lvDef=l=>{const o=LAB[l.n];return o?(lang==='fr'?o.dfr:o.den):''};
+const isOn=(l,v)=>Math.abs(v-l.off)>1e-12;
+function regimes(V){
+  const on=k=>LV.some(l=>l.trig===k&&isOn(l,V[l.n]));
+  return {MP:on('MP2')?2:1,BS:on('BS1')?1:0,FP:on('FP2')?2:1,CA:on('CA3')?3:(on('CA2')?2:1),PE:on('PE3')?3:(on('PE2')?2:1),SC:on('SC2')?2:1};
+}
+function params(V){
+  const R=regimes(V), p={'MP manual':R.MP,'BS manual':R.BS,'FP manual':R.FP,'CA manual':R.CA,'PE manual':R.PE,'SC manual':R.SC};
+  LV.forEach(l=>{const v=V[l.n]; if(l.n==='BS1 step1'&&v===0) return; p[l.n]=v;});
+  return p;
+}
+const needOk=(l,R)=>!l.need||(l.need==='FP2'?R.FP===2:l.need==='FP1'?R.FP===1:l.need==='CA3'?R.CA===3:true);
+const START=Object.fromEntries(LV.map(l=>[l.n,l.off]));
+let G=ls.get('luizGame',null); if(!G||!G.dec) G={year:2025,dec:[],cur:{...START}};
+let GR=null, confirmArm=false;
+function gameRun(){ if(!G.dec.length){GR=null;return} const p=params(G.dec[0].v), sc=G.dec.slice(1).map(d=>({t:d.t,params:params(d.v)})); GR=sim(p,sc); }
+function valTxt(l,v){ if(l.none&&v===l.off) return l.none[lang]; if(l.names) return l.names[lang][l.vals.indexOf(v)]; return l.pct?fmt(100*v,l.st<0.001||(l.vals&&0)?2:(100*(l.st||0.01)%1?1:0))+' %':fmt(v,2)+(l.suf||''); }
+function drawPanel(){
+  const R=regimes(G.cur), done=G.year>=2100;
+  $('gpanel').hidden=done;
+  $('gptitle').textContent=tr(`Mandat ${G.year}-${G.year+5} : vos décisions`,`Term ${G.year}-${G.year+5}: your decisions`);
+  $('ggroups').innerHTML=GG.map(g=>`<div class="grp"><h3>${esc(g[lang])}</h3><p>${esc(lang==='fr'?g.hfr:g.hen)}</p>${g.L.map(l=>{const v=G.cur[l.n], ok=needOk(l,R), on=isOn(l,v);
+    const pos=l.vals?l.vals.indexOf(v):v, inp=l.vals?`min="0" max="${l.vals.length-1}" step="1" value="${pos}"`:`min="${l.min}" max="${l.max}" step="${l.st}" value="${v}"`;
+    const note=!ok?`<small class="w">${esc(tr(l.need==='FP2'?'sans effet sans enveloppe verte':l.need==='FP1'?'sans effet avec une enveloppe verte':'sans effet sans ligne verte',l.need==='FP2'?'no effect without a green envelope':l.need==='FP1'?'no effect with a green envelope':'no effect without the green line'))}</small>`:(l.trig&&!on?`<small>${esc(tr('aucune mesure','no measure'))}</small>`:'');
+    return `<div class="lv${on&&l.trig?' on':''}${ok?'':' off'}"><div class="row"><label for="lv_${l.n.replace(/\W/g,'')}">${esc(lvName(l))}</label><output>${esc(valTxt(l,v))}</output></div><input type="range" id="lv_${l.n.replace(/\W/g,'')}" data-n="${esc(l.n)}" ${inp}>${note}<details><summary style="font-size:13px;color:var(--mut);cursor:pointer">${tr('Définition','Definition')}</summary><small>${esc(lvDef(l))}</small></details></div>`}).join('')}</div>`).join('');
+  $('gnext').textContent=G.year===2095?tr('Valider et aller jusqu’en 2100','Validate and run to 2100'):tr(`Valider et avancer jusqu’en ${G.year+5}`,`Validate and run to ${G.year+5}`);
+  confirmArm=false; $('gconf').textContent='';
+}
+$('ggroups').addEventListener('input',e=>{const el=e.target;if(el.type!=='range')return;const l=LV.find(l=>l.n===el.dataset.n);G.cur[l.n]=l.vals?l.vals[+el.value]:+el.value;ls.set('luizGame',G);
+  el.closest('.lv').querySelector('output').textContent=valTxt(l,G.cur[l.n]); confirmArm=false; $('gconf').textContent='';});
+$('ggroups').addEventListener('change',e=>{const el=e.target;if(el.type!=='range')return;const id=el.id;drawPanel();const k=$(id);if(k)k.focus();});
+$('gnext').addEventListener('click',()=>{
+  if(!confirmArm){confirmArm=true;$('gconf').innerHTML=`<span class="confirm">${esc(tr('Décision définitive : cliquez encore pour confirmer.','Final decision: click again to confirm.'))}</span>`;return}
+  G.dec.push({t:G.year,v:{...G.cur}}); G.year+=5; ls.set('luizGame',G); gameRun(); renderGame(); if(G.year>=2100) renderBilan();
+  $('gyear').scrollIntoView({behavior:'smooth',block:'start'});
+});
+function renderGame(){
+  $('t4').innerHTML=tr(`<h2>Acte 4 · Gouverner</h2><p class="lead">Vous êtes au pouvoir de 2025 à 2100. Tous les cinq ans, à la fin de chaque mandat, vous choisissez une combinaison de politiques ; le modèle simule les cinq années suivantes.</p><p>Surveillez la légitimité : au-dessus de 50 % le voyant est vert, entre 45 et 50 % il est orange, en dessous de 45 % il est rouge.</p>`,
+   `<h2>Act 4 · Govern</h2><p class="lead">You are in power from 2025 to 2100. Every five years, at the end of each term, you choose a combination of policies; the model simulates the next five years.</p><p>Watch legitimacy: above 50% the light is green, between 45 and 50% amber, below 45% red.</p>`);
+  const y=G.year, r=GR;
+  $('gyear').textContent=y>=2100?'2100':y; $('gprog').style.width=(100*(y-2025)/75)+'%';
+  $('gstep').textContent=y>=2100?tr('Partie terminée · voir le bilan','Game over · see the review'):tr(`Mandat ${(y-2025)/5+1} sur 15`,`Term ${(y-2025)/5+1} of 15`);
+  const up=Math.min(y,2100), dY=r?defaults(r,up):[];
+  const S=[{t:REF.time,y:REF['Real GDP'],c:'var(--ref)',w:2}]; if(r){const N=cut(r,up);S.push({t:r.time.slice(0,N),y:r['Real GDP'].slice(0,N),c:'var(--em)',w:3})}
+  chart($('gbig'),S,{marks:dY,now:up});
+  const v=(n,k=1)=>r?at(r,n,up,k):at(REF,n,2025,k), vr=(n,k=1)=>at(REF,n,up,k);
+  $('gfigs').innerHTML=card(tr(`PIB réel en ${up}`,`Real GDP in ${up}`),fmt(v('Real GDP'),1),tr('référence ','baseline ')+fmt(vr('Real GDP'),1))
+   +card(tr(`Chômage en ${up}`,`Unemployment in ${up}`),fmt(v('Unemployment rate',100),1)+' %',tr('référence ','baseline ')+fmt(vr('Unemployment rate',100),1)+' %')
+   +card(tr(`Dette publique en ${up}`,`Public debt in ${up}`),fmt(v('Debt ratio',100),0)+' %',tr('référence ','baseline ')+fmt(vr('Debt ratio',100),0)+' %')
+   +card(tr('Défauts souverains','Sovereign defaults'),String(dY.length),dY.length?dY.join(', '):tr('aucun pour l’instant','none so far'))
+   +legCard(v('Legitimacy'),tr(`Légitimité en ${up}`,`Legitimacy in ${up}`),tr('référence ','baseline ')+fmt(100*vr('Legitimacy'),1)+' %');
+  smallCharts($('ggrid'),r,SMALL,up);
+  drawPanel(); drawLog($('glog'),true);
+}
+function decText(V){const R=regimes(V);return LV.filter(l=>l.n==='Coop manual'||(isOn(l,V[l.n])&&needOk(l,R))||(l.always&&isOn(l,V[l.n]))).map(l=>lvName(l)+' '+valTxt(l,V[l.n])).join(' · ')||tr('aucune mesure','no measure')}
+function drawLog(tbl){
+  if(!G.dec.length){tbl.innerHTML=`<tbody><tr><td>${esc(tr('Pas encore de décision.','No decision yet.'))}</td></tr></tbody>`;return}
+  tbl.innerHTML=`<thead><tr><th>${tr('Mandat','Term')}</th><th>${tr('Mesures actives','Active measures')}</th><th>${tr('Légitimité en fin de mandat','Legitimacy at end of term')}</th></tr></thead><tbody>${G.dec.map(d=>{const e=Math.min(d.t+5,2100), L=GR?at(GR,'Legitimacy',e):0;return `<tr><td>${d.t}-${e}</td><td>${esc(decText(d.v))}</td><td><span class="dot ${light(L)}" style="display:inline-block;width:12px;height:12px;box-shadow:none;margin-right:6px;vertical-align:middle"></span>${fmt(100*L,1)} %</td></tr>`}).join('')}</tbody>`;
+}
+
+/* ---------- Act 5: review ---------- */
+function renderBilan(){
+  $('t5').innerHTML=tr(`<h2>Acte 5 · Bilan et analyse</h2>`,`<h2>Act 5 · Review and analysis</h2>`);
+  if(G.year<2100||!GR){$('bwrap').innerHTML=`<p class="lead">${esc(tr(`Le bilan s'ouvrira quand vous aurez gouverné jusqu'en 2100 (vous en êtes à ${G.year}).`,`The review opens once you have governed until 2100 (you are at ${G.year}).`))}</p><p><a class="btn pri" href="#gouverner">${esc(tr('Retour à l’acte 4','Back to Act 4'))}</a></p>`;return}
+  const r=GR, d=defaults(r), dR=defaults(REF), yrs=(x,th)=>x.time.filter((t,i)=>Math.abs(t-Math.round(t))<1e-9&&x['Legitimacy'][i]<th).length;
+  const rows=[[tr('PIB réel, moyenne 2091-2100','Real GDP, average 2091-2100'),avg(r,'Real GDP'),avg(REF,'Real GDP'),1],[tr('Chômage 2091-2100 (%)','Unemployment 2091-2100 (%)'),avg(r,'Unemployment rate',100),avg(REF,'Unemployment rate',100),1],[tr('Inflation 2091-2100 (%)','Inflation 2091-2100 (%)'),avg(r,'Inflation',100),avg(REF,'Inflation',100),2],[tr('Taux directeur 2091-2100 (%)','Policy rate 2091-2100 (%)'),avg(r,'Policy rate',100),avg(REF,'Policy rate',100),2],[tr('Dette publique en 2050 (%)','Public debt in 2050 (%)'),at(r,'Debt ratio',2050,100),at(REF,'Debt ratio',2050,100),1],[tr('Dette publique 2091-2100 (%)','Public debt 2091-2100 (%)'),avg(r,'Debt ratio',100),avg(REF,'Debt ratio',100),1],[tr('Légitimité en 2100 (%)','Legitimacy in 2100 (%)'),at(r,'Legitimacy',2100,100),at(REF,'Legitimacy',2100,100),1],[tr('Légitimité minimale (%)','Minimum legitimacy (%)'),100*Math.min(...r['Legitimacy']),100*Math.min(...REF['Legitimacy']),1],[tr('Années en rouge (légitimité < 45 %)','Years in red (legitimacy < 45%)'),yrs(r,0.45),yrs(REF,0.45),0],[tr('Émissions en 2100 (2025 = 100)','Emissions in 2100 (2025 = 100)'),100*at(r,'Total emissions',2100)/at(r,'Total emissions',2025),100*at(REF,'Total emissions',2100)/at(REF,'Total emissions',2025),0],[tr('Réchauffement mondial en 2100 (°C)','Global warming in 2100 (°C)'),at(r,'Global warming',2100),at(REF,'Global warming',2100),2]];
+  const Q=lang==='fr'?["Quelle a été votre stratégie d'ensemble, et l'avez-vous tenue d'un mandat à l'autre ?","Quel mandat a été décisif ? Quelle boucle de rétroaction l'explique (voir l'acte 2) ?","Avez-vous évité le défaut souverain ? Sinon, qu'est-ce qui l'a déclenché : la prime, le filet épuisé, la charge d'intérêts ?","Comment la légitimité a-t-elle réagi à vos mesures (austérité, taxe carbone, compensation, taxation des riches) ?","Qu'auriez-vous fait autrement, et dans quel ordre ?"]:["What was your overall strategy, and did you keep to it from one term to the next?","Which term was decisive? Which feedback loop explains it (see Act 2)?","Did you avoid sovereign default? If not, what triggered it: the premium, the exhausted backstop, the interest burden?","How did legitimacy react to your measures (austerity, carbon tax, compensation, taxing the rich)?","What would you have done differently, and in what order?"];
+  $('bwrap').innerHTML=`<div class="hero"><div class="main"><h2>${esc(T[lang].gdp)}</h2><svg id="bbig" height="280" role="img" aria-label="Real GDP, final"></svg></div><div class="figs">${legCard(at(r,'Legitimacy',2100),tr('Légitimité en 2100','Legitimacy in 2100'),tr('référence ','baseline ')+fmt(at(REF,'Legitimacy',2100,100),1)+' %')}${card(tr('Défauts souverains','Sovereign defaults'),String(d.length),d.length?d.join(', '):tr('aucun','none'))}</div></div>
+   <h3>${esc(tr('Votre gouvernement face à la référence','Your government against the baseline'))}</h3><div class="scroll"><table id="btbl"><thead><tr><th>${tr('Indicateur','Indicator')}</th><th>${tr('Vous','You')}</th><th>${tr('Référence','Baseline')}</th></tr></thead><tbody>${rows.map(([a,x,y,k])=>`<tr><td>${esc(a)}</td><td>${fmt(x,k)}</td><td>${fmt(y,k)}</td></tr>`).join('')}<tr><td>${tr('Défauts (années)','Defaults (years)')}</td><td class="d">${d.length?d.join(', '):tr('aucun','none')}</td><td>${dR.join(', ')}</td></tr></tbody></table></div>
+   <div class="grid" id="bgrid"></div>
+   <h3>${esc(tr('Vos décisions, mandat par mandat','Your decisions, term by term'))}</h3><div class="scroll"><table class="log" id="blog"></table></div>
+   <h3>${esc(tr('Questions pour l’analyse','Questions for the analysis'))}</h3><ol>${Q.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
+   <div class="go"><button class="btn pri" id="bcopy">${esc(tr('Copier le bilan (texte)','Copy the review (text)'))}</button><span id="bcopied" style="color:var(--mut)"></span><button class="btn" id="bnew">${esc(tr('Nouvelle partie','New game'))}</button><span id="bnewc"></span></div>`;
+  const N=cut(r,2100);chart($('bbig'),[{t:REF.time,y:REF['Real GDP'],c:'var(--ref)',w:2},{t:r.time,y:r['Real GDP'],c:'var(--em)',w:3}],{marks:d});
+  smallCharts($('bgrid'),r,['u','d','leg','em'],2100); drawLog($('blog'));
+  $('bcopy').addEventListener('click',()=>{const txt=[tr('Bilan LUIZ 5.4','LUIZ 5.4 review'),...rows.map(([a,x,y,k])=>`${a} : ${fmt(x,k)} (${tr('référence','baseline')} ${fmt(y,k)})`),`${tr('Défauts','Defaults')} : ${d.join(', ')||tr('aucun','none')}`,'',tr('Décisions','Decisions'),...G.dec.map(x=>`${x.t}-${Math.min(x.t+5,2100)} : ${decText(x.v)}`)].join('\n');
+    navigator.clipboard.writeText(txt).then(()=>{$('bcopied').textContent=tr('Copié.','Copied.')},()=>{$('bcopied').textContent=tr('Copie refusée par le navigateur.','Copy refused by the browser.')})});
+  let arm=false;$('bnew').addEventListener('click',()=>{if(!arm){arm=true;$('bnewc').innerHTML=`<span class="confirm">${esc(tr('Effacer cette partie ? Cliquez encore.','Erase this game? Click again.'))}</span>`;return} G={year:2025,dec:[],cur:{...START}};ls.set('luizGame',G);GR=null;renderGame();renderBilan();location.hash='#gouverner'});
+}
+
+/* ---------- Free mode (teacher) ---------- */
+const FT={fr:{warnP:"Un scénario prédéfini est actif : il fixe lui-même les régimes. Les boutons manuels ne jouent que si « Scénario prédéfini » vaut 0.",more:"Définition",indic:"Indicateur",yours:"Votre scénario",refc:"Référence",avg:"moyenne 2091-2100",defs:"Défauts (années)",none:"aucun",running:"Calcul…",ms:"Calculé en %d ms",fGdp:"PIB réel, moyenne 2091-2100",fU:"Chômage 2091-2100",fD:"Dette publique en 2050",fDef:"Défauts souverains",vsref:"référence",pts:"pts",
+  presets:["0 · personnalisé (boutons manuels ; par défaut, la référence)","1 · référence dans un monde qui se fragmente","2 · taxer les riches seulement","3 · transformation complète, coopérative","4 · transformation complète, en solitaire","5 · test de résistance (rupture en 2050)","6 · stabilisation d'abord","7 · transformation d'abord","8 · bascule tardive (2045)","9 · prix du carbone seul"]},
+ en:{warnP:"A scenario preset is active and sets the regimes itself. The manual buttons only act when “Scenario preset” is 0.",more:"Definition",indic:"Indicator",yours:"Your scenario",refc:"Baseline",avg:"average 2091-2100",defs:"Defaults (years)",none:"none",running:"Computing…",ms:"Computed in %d ms",fGdp:"Real GDP, average 2091-2100",fU:"Unemployment 2091-2100",fD:"Public debt in 2050",fDef:"Sovereign defaults",vsref:"baseline",pts:"pts",
+  presets:["0 · custom (manual buttons; by default the baseline)","1 · baseline in a fragmenting world","2 · tax the rich only","3 · full transformation, cooperative","4 · full transformation, acting alone","5 · stress test (break in 2050)","6 · stabilisation first","7 · transformation first","8 · late switch (2045)","9 · carbon price only"]}};
+const OPT={'MP manual':{fr:{1:"1 · ciblage standard",2:"2 · ciblage adaptatif"},en:{1:"1 · standard IT",2:"2 · adaptive IT"}},'BS manual':{fr:{0:"0 · aucun",1:"1 · progressif",2:"2 · vert"},en:{0:"0 · none",1:"1 · progressive",2:"2 · green"}},'FP manual':{fr:{1:"1 · Maastricht",2:"2 · adaptatif, bosse verte"},en:{1:"1 · Maastricht",2:"2 · adaptive, green hump"}},'CA manual':{fr:{1:"1 · marché",2:"2 · régulation climat",3:"3 · + ligne verte"},en:{1:"1 · market",2:"2 · climate regulation",3:"3 · + green line"}},'PE manual':{fr:{1:"1 · libre marché",2:"2 · taxer les riches",3:"3 · + volonté de réguler"},en:{1:"1 · free market",2:"2 · tax the rich",3:"3 · + will to regulate"}},'SC manual':{fr:{1:"1 · subventions carburants",2:"2 · transferts ciblés"},en:{1:"1 · fuel subsidies",2:"2 · targeted transfers"}},'Coop manual':{fr:{1:"1 · coopératif",2:"2 · statu quo",3:"3 · fragmenté",4:"4 · choc"},en:{1:"1 · cooperative",2:"2 · status quo",3:"3 · fragmented",4:"4 · shock"}},'Consistency override':{fr:{0:"0 · règles actives",1:"1 · désactivées"},en:{0:"0 · rules on",1:"1 · rules off"}},'Climate path manual':{fr:{1:"SSP1-2.6",2:"SSP2-4.5",3:"SSP3-7.0",4:"SSP5-8.5"},en:{1:"SSP1-2.6",2:"SSP2-4.5",3:"SSP3-7.0",4:"SSP5-8.5"}}};
+const ORDER5=['MP manual','BS manual','FP manual','CA manual','PE manual','SC manual','Coop manual','Consistency override','Climate path manual'];
+const DEF={}; CTL.forEach(c=>{DEF[c.n]=E.CONST0[E.NAMES.indexOf(c.n)]}); DEF['Scenario preset']=E.CONST0[E.NAMES.indexOf('Scenario preset')];
+let P=ls.get('luiz54',{}), ftab='5', RUN=null, timer=null;
+const val=n=>(n in P?P[n]:DEF[n]);
+const nm=n=>lang==='fr'?((CTL.find(c=>c.n===n)||OUTL[n]||{}).fr||n):n;
+const dec=st=>{const s=String(st);return s.includes('.')?s.split('.')[1].length:0};
+CTL.forEach((c,i)=>c.id=i);
+function ctlHTML(c){
+  const v=val(c.n), mod=Math.abs(v-DEF[c.n])>1e-12, o=OPT[c.n];
+  const head=`<div class="row"><label for="c_${c.id}">${esc(nm(c.n))}</label>${o?'':`<output id="o_${c.id}">${fmt(v,dec(c.st))}</output>`}</div>`;
+  const body=o?`<div class="seg" role="group" aria-label="${esc(nm(c.n))}">${Object.entries(o[lang]).map(([k,l])=>`<button data-n="${esc(c.n)}" data-v="${k}" aria-pressed="${+k===v}">${esc(l)}</button>`).join('')}</div>`:`<input type="range" id="c_${c.id}" data-n="${esc(c.n)}" min="${c.min}" max="${c.max}" step="${c.st}" value="${v}">`;
+  return `<div class="ctl${mod?' mod':''}" data-c="${esc(c.n)}">${head}${c.p===3?'<p class="rq"></p>':''}${lang==='en'?'':`<p>${esc(c.n)}</p>`}${body}<details><summary>${FT[lang].more}</summary><p>${esc(lang==='fr'?c.dfr:c.den)}</p></details></div>`;
+}
+function updReq(){
+  if(!RUN) return; const any=(n,f)=>RUN[n].some(f);
+  const test=r=>r.split('|').some(q=>{ if(q==='always') return true; if(q==='FRAG') return any('Cooperation',x=>x<RUN['Cooperation'][0]-1e-6); if(q==='FP==1') return any('FP switch',x=>Math.round(x)===1)||any('IMF programme',x=>x>0.5);
+    const m=q.match(/^(MP|BS|FP|CA|PE|SC)(==|>=)(\d)$/); const k=m[1]+' switch', v=+m[3]; return any(k,x=>m[2]==='=='?Math.round(x)===v:Math.round(x)>=v); });
+  document.querySelectorAll('.ctl[data-c]').forEach(el=>{const q=window.REQ[el.dataset.c]; const p=el.querySelector('.rq'); if(!q||!p) return; const on=test(q.r); el.classList.toggle('off',!on);
+    p.textContent=q.r==='always'?tr('Toujours actif','Always active'):(on?tr('Actif dans ce scénario · ','Active in this scenario · '):tr('Sans effet dans ce scénario · ','No effect in this scenario · '))+(q.r==='always'?'':tr('condition : ','condition: ')+q[lang].replace(/^(actif si|active if) /,''));});
+}
+function drawCtls(){ const list=ftab==='5'?ORDER5.map(n=>CTL.find(c=>c.n===n)):CTL.filter(c=>c.p===3); $('ctls').innerHTML=list.map(ctlHTML).join(''); updReq(); $('warn').hidden=!(ftab==='5'&&val('Scenario preset')!==0); $('warn').textContent=FT[lang].warnP; }
+function setV(n,x){ if(Math.abs(x-DEF[n])<1e-12) delete P[n]; else P[n]=x; ls.set('luiz54',P); }
+$('ctls').addEventListener('input',e=>{const el=e.target;if(el.type!=='range')return;const c=CTL.find(c=>c.n===el.dataset.n);setV(c.n,+el.value);$('o_'+c.id).textContent=fmt(+el.value,dec(c.st));el.closest('.ctl').classList.toggle('mod',c.n in P);schedule()});
+$('ctls').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;setV(b.dataset.n,+b.dataset.v);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));b.closest('.ctl').classList.toggle('mod',b.dataset.n in P);schedule()});
+['t5b','t3b'].forEach(id=>$(id).addEventListener('click',()=>{ftab=id[1];$('t5b').setAttribute('aria-selected',ftab==='5');$('t3b').setAttribute('aria-selected',ftab==='3');drawCtls()}));
+$('preset').addEventListener('change',e=>{setV('Scenario preset',+e.target.value);drawCtls();schedule()});
+$('reset').addEventListener('click',()=>{P={};ls.set('luiz54',P);drawCtls();fillPreset();schedule()});
+function fillPreset(){ $('preset').innerHTML=FT[lang].presets.map((l,i)=>`<option value="${i}"${i===val('Scenario preset')?' selected':''}>${esc(l)}</option>`).join('') }
+function schedule(){ $('busy').textContent=FT[lang].running; clearTimeout(timer); timer=setTimeout(computeFree,120) }
+function computeFree(){ const t0=performance.now(); RUN=sim(P); $('busy').textContent=FT[lang].ms.replace('%d',Math.round(performance.now()-t0)); renderFree(); updReq() }
+function renderFree(){
+  if(!RUN) return; const r=RUN, L=FT[lang], dY=defaults(r), dR=defaults(REF);
+  $('presetNote').textContent=L.presets[val('Scenario preset')];
+  chart($('big'),[{t:REF.time,y:REF['Real GDP'],c:'var(--ref)',w:2},{t:r.time,y:r['Real GDP'],c:'var(--em)',w:3}],{marks:dY});
+  const g=avg(r,'Real GDP'),gr=avg(REF,'Real GDP'),u=avg(r,'Unemployment rate',100),ur=avg(REF,'Unemployment rate',100),d=at(r,'Debt ratio',2050,100),dr=at(REF,'Debt ratio',2050,100), sg=x=>(x>=0?'+':'')+fmt(x,1);
+  $('figs').innerHTML=card(L.fGdp,fmt(g,1),`${L.vsref} ${fmt(gr,1)} (${sg(100*(g/gr-1))} %)`)+card(L.fU,fmt(u,1)+' %',`${L.vsref} ${fmt(ur,1)} % (${sg(u-ur)} ${L.pts})`)+card(L.fD,fmt(d,0)+' %',`${L.vsref} ${fmt(dr,0)} %`)+card(L.fDef,dY.length?String(dY.length):L.none,dY.length?dY.join(', '):`${L.vsref} : ${dR.length}`)
+    +legCard(at(r,'Legitimacy',2100),tr('Légitimité en 2100','Legitimacy in 2100'),tr('minimum ','minimum ')+fmt(100*Math.min(...r['Legitimacy']),1)+' %');
+  const host=$('grid'); host.innerHTML=CH.map(c=>`<div class="ch"><h3>${esc(c[lang])}</h3><p>${esc(c.unit)}</p><svg data-k="${c.k}" height="180" role="img" aria-label="${esc(c.en)}"></svg></div>`).join('');
+  host.querySelectorAll('svg').forEach(svg=>{const c=CH.find(c=>c.k===svg.dataset.k),S=[];c.s.forEach(([n,k],j)=>{S.push({t:REF.time,y:REF[n].map(x=>x*k),c:'var(--ref)',w:1.5,dash:j>0});S.push({t:r.time,y:r[n].map(x=>x*k),c:j?'var(--pkd)':'var(--em)',w:2.5,lab:c.lab?c.lab[lang][j]:''})});chart(svg,S,{zero:!c.band,band:c.band,marks:dY})});
+  $('regs').innerHTML=REG.map(([n,lab,vals])=>{const y=r[n],segs=[];let s=0;for(let i=1;i<=y.length;i++){if(i===y.length||Math.round(y[i])!==Math.round(y[s])){segs.push([s,i,Math.round(y[s])]);s=i}}
+    return `<div class="reg"><span>${esc(lab[lang])}</span><div class="bar">${segs.map(([a,b,v])=>`<div style="width:${(100*(b-a)/y.length).toFixed(2)}%;background:${COL[Math.max(0,vals.indexOf(v))%4]}" title="${v}">${b-a>12?v:''}</div>`).join('')}</div></div>`}).join('');
+  const rows=[[L.fGdp,g,gr,1],[L.fU+' (%)',u,ur,1],['Inflation (%) · '+L.avg,avg(r,'Inflation',100),avg(REF,'Inflation',100),2],[tr('Taux directeur','Policy rate')+' (%) · '+L.avg,avg(r,'Policy rate',100),avg(REF,'Policy rate',100),2],[L.fD+' (%)',d,dr,1],[tr('Dette publique','Public debt')+' (%) · '+L.avg,avg(r,'Debt ratio',100),avg(REF,'Debt ratio',100),1],[tr('Légitimité en 2100 (%)','Legitimacy in 2100 (%)'),at(r,'Legitimacy',2100,100),at(REF,'Legitimacy',2100,100),1]];
+  $('tbl').innerHTML=`<thead><tr><th>${L.indic}</th><th>${L.yours}</th><th>${L.refc}</th></tr></thead><tbody>${rows.map(([a,x,y,k])=>`<tr><td>${esc(a)}</td><td>${fmt(x,k)}</td><td>${fmt(y,k)}</td></tr>`).join('')}<tr><td>${L.defs}</td><td class="d">${dY.length?dY.join(', '):L.none}</td><td>${dR.length?dR.join(', '):L.none}</td></tr></tbody>`;
+}
+
+
+/* ---------- Diagrams ---------- */
+const DG=(function(){
+  let D=null, cur=null, sel=null, vb={x:0,y:0,w:1000,h:700}, VARS={}, MODS={}, pend={};
+  const getJ=u=>fetch(u).then(r=>{if(!r.ok) throw new Error(u);return r.json()});
+  function loadMod(i){ if(MODS[i]) return Promise.resolve(MODS[i]); if(!pend[i]) pend[i]=getJ(`dg/${i}.json`).then(m=>{Object.assign(VARS,m.vars);MODS[i]=m;return m}); return pend[i]; }
+  const curM=()=>MODS[D.mods.indexOf(cur)];
+  const MT={'levers_and_parameters_-_policy_panel':['Leviers et paramètres','Levers and parameters'],'policy_regimes':['B7 Régimes de politique','B7 Policy regimes'],'growth_&_innovation':['B1 Croissance et innovation','B1 Growth and innovation'],'climate_&_carbon_budget':['B2 Climat et budget carbone','B2 Climate and carbon budget'],'banks_&_credit':['B3 Banques et crédit','B3 Banks and credit'],'prices_&_policy_mix':['B4 Prix et policy mix','B4 Prices and policy mix'],'wealth_&_power':['B5 Patrimoine et pouvoir','B5 Wealth and power'],'discontent_&_fragmentation':['B6 Mécontentement et fragmentation','B6 Discontent and fragmentation']};
+  const svg=$('dgsvg'), g=$('dgg'), box=$('dgc');
+  const V=k=>VARS[k]||VARS[Object.keys(VARS).find(x=>x.endsWith('|'+k.split('|')[1]))];
+  const disp=v=>v?(lang==='fr'&&v.fr?v.fr:v.n):'';
+  function src(v){ if(v.e&&v.e.length) return v; const o=Object.values(VARS).find(x=>x.n===v.n&&x.e&&x.e.length); return o||v; }
+  function wrap(t){const w=t.split(' '),L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>16&&c){L.push(c);c=x}else c=(c+' '+x).trim()});if(c)L.push(c);return L.slice(0,3)}
+  function lab(x,y,t,cls){return `<text x="${x}" y="${y}" text-anchor="middle"${cls?` class="${cls}"`:''}>${wrap(t).map((l,i)=>`<tspan x="${x}" dy="${i?12:0}">${esc(l)}</tspan>`).join('')}</text>`}
+  function rad(t){return t==='s'?24:t==='f'?8:10}
+  function draw(){
+    const M=curM(); if(!M) return; let h='';
+    const stocks=M.el.filter(e=>e.t==='stock');
+    // connectors
+    h+='<g fill="none" stroke="#d9534f" stroke-width="1" opacity=".75">';
+    M.c.forEach(([fx,fy,ft,tx,ty,tt,a])=>{const r=a*Math.PI/180, dx=Math.cos(r), dy=-Math.sin(r);
+      const sx=fx+dx*rad(ft), sy=fy+dy*rad(ft), dist=Math.hypot(tx-sx,ty-sy)||1, cx=sx+dx*dist*0.5, cy=sy+dy*dist*0.5;
+      let ex=tx-cx, ey=ty-cy; const el=Math.hypot(ex,ey)||1; ex/=el; ey/=el; const rr=tt==='s'?Math.min(24/Math.max(Math.abs(ex),.01)*0.75,30):rad(tt)+1;
+      const px=tx-ex*rr, py=ty-ey*rr;
+      h+=`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}"/><path d="M${(px-ex*7-ey*3.5).toFixed(1)} ${(py-ey*7+ex*3.5).toFixed(1)}L${px.toFixed(1)} ${py.toFixed(1)}L${(px-ex*7+ey*3.5).toFixed(1)} ${(py-ey*7-ex*3.5).toFixed(1)}" fill="#d9534f" stroke="none"/>`;});
+    h+='</g>';
+    // flows pipes
+    M.el.filter(e=>e.t==='flow').forEach(e=>{ if(!e.p||e.p.length<2) return; const d=e.p.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('');
+      h+=`<path d="${d}" fill="none" stroke="#1a237e" stroke-width="6"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3"/>`;
+      const a=e.p[e.p.length-2], b=e.p[e.p.length-1], L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L;
+      h+=`<path d="M${b[0]-ux*10-uy*7} ${b[1]-uy*10+ux*7}L${b[0]} ${b[1]}L${b[0]-ux*10+uy*7} ${b[1]-uy*10-ux*7}Z" fill="#1a237e"/>`;
+      [e.p[0],b].forEach(q=>{ if(!stocks.some(s=>Math.abs(s.x-q[0])<30&&Math.abs(s.y-q[1])<24)) h+=`<circle cx="${q[0]}" cy="${q[1]}" r="9" fill="#fff" stroke="#1a237e" stroke-dasharray="3 2"/>`;});});
+    M.el.forEach((e,i)=>{ const v=V(e.k), nm=disp(v)||e.k.split('|')[1];
+      if(e.t==='stock') h+=`<g class="el" data-k="${esc(e.k)}"><rect x="${e.x-22.5}" y="${e.y-17.5}" width="45" height="35" fill="#fff" stroke="#1a237e" stroke-width="1.5"/>${lab(e.x,e.y-24,nm)}</g>`;
+      else if(e.t==='flow') h+=`<g class="el" data-k="${esc(e.k)}"><circle cx="${e.x}" cy="${e.y}" r="7" fill="#fff" stroke="#1a237e" stroke-width="1.5"/><line x1="${e.x}" y1="${e.y-7}" x2="${e.x}" y2="${e.y+7}" stroke="#1a237e"/>${lab(e.x,e.y+20,nm)}</g>`;
+      else if(e.t==='aux') h+=`<g class="el" data-k="${esc(e.k)}"><circle cx="${e.x}" cy="${e.y}" r="9" fill="#fff" stroke="#1a237e" stroke-width="1.5"/>${lab(e.x,e.y+21,nm)}</g>`;
+      else h+=`<g class="el al" data-k="${esc(e.k)}"><circle cx="${e.x}" cy="${e.y}" r="9" fill="#fff" stroke="#999" stroke-dasharray="3 2" stroke-width="1.5"/>${lab(e.x,e.y+21,nm,'')}</g>`;});
+    g.innerHTML=h; mark();
+  }
+  function fit(readable){const M=curM(); if(!M) return;const xs=M.el.flatMap(e=>[e.x]),ys=M.el.flatMap(e=>[e.y]);if(!xs.length){vb={x:0,y:0,w:1000,h:700};return setVB()}
+    const x0=Math.min(...xs)-60,x1=Math.max(...xs)+60,y0=Math.min(...ys)-60,y1=Math.max(...ys)+60, r=box.clientWidth/box.clientHeight;
+    let w=x1-x0,h=y1-y0; if(w/h<r) w=h*r; else h=w/r; vb={x:(x0+x1-w)/2,y:(y0+y1-h)/2,w,h}; if(readable&&w>1500){w=1500;h=w/r;vb={x:x0,y:y0,w,h}} setVB();}
+  function setVB(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
+  function zoom(f,cx,cy){const r=box.getBoundingClientRect();cx=cx===undefined?.5:(cx-r.left)/r.width;cy=cy===undefined?.5:(cy-r.top)/r.height;const nx=vb.x+vb.w*cx,ny=vb.y+vb.h*cy;vb.w*=f;vb.h*=f;vb.x=nx-vb.w*cx;vb.y=ny-vb.h*cy;setVB()}
+  $('zin').onclick=()=>zoom(.75);$('zout').onclick=()=>zoom(1/.75);$('zfit').onclick=()=>fit(false);
+  box.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
+  let drag=null;
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('.zoom'))return;drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,moved:false};box.setPointerCapture(e.pointerId)});
+  box.addEventListener('pointermove',e=>{if(!drag)return;const r=box.getBoundingClientRect(),dx=(e.clientX-drag.x)*vb.w/r.width,dy=(e.clientY-drag.y)*vb.h/r.height;if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4)drag.moved=true;vb.x=drag.vx-dx;vb.y=drag.vy-dy;setVB()});
+  box.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved){const el=document.elementFromPoint(e.clientX,e.clientY);const gg=el&&el.closest('.el');if(gg) pick(gg.dataset.k)}});
+  function mark(){g.querySelectorAll('.el').forEach(x=>x.classList.toggle('sel',sel&&x.dataset.k.split('|')[1]===sel.split('|')[1]))}
+  function pick(k){sel=k;mark();side()}
+  function side(){
+    const el=$('dgside'); if(!sel){el.innerHTML=`<p>${esc(tr('Cliquez sur une variable du diagramme pour voir son équation, sa définition et sa trajectoire.','Click a variable in the diagram to see its equation, definition and trajectory.'))}</p>`;return}
+    const v0=V(sel); if(!v0){el.textContent='';return} const v=src(v0);
+    const kind={stock:tr('Stock','Stock'),flow:tr('Flux','Flow'),aux:v.eq.length&&/^[-\d.eE+ ]+$/.test(v.eq[0][1])?tr('Constante','Constant'):(v.gf?tr('Fonction graphique','Graphical function'):tr('Variable auxiliaire','Auxiliary'))}[v.t]||v.t;
+    const eqs=v.eq.map(([s,q])=>(s?s+' : ':'')+q.replace(/_/g,' ')).join('\n');
+    const def=lang==='fr'&&v.dfr?v.dfr:v.doc;
+    el.innerHTML=`<h3>${esc(disp(v))}</h3>${lang==='fr'&&v.fr?`<p style="margin-top:0;color:var(--mut)">${esc(v.n)}</p>`:''}<span class="kindt">${esc(kind)}</span> <span style="font-size:13px;color:var(--mut)">${esc((MT[v.m]||[v.m,v.m])[lang==='fr'?0:1])}</span>
+      <div class="lbl">${tr('Équation (Stella)','Equation (Stella)')}</div><pre>${esc(eqs)}</pre>
+      ${v.t==='stock'?`<div class="lbl">${tr('Entrées / sorties','Inflows / outflows')}</div><p>+ ${esc(v.ins.map(x=>x.replace(/_/g,' ')).join(', ')||'—')}<br>− ${esc(v.outs.map(x=>x.replace(/_/g,' ')).join(', ')||'—')}</p>`:''}
+      ${v.u?`<div class="lbl">${tr('Unités','Units')}</div><p>${esc(v.u)}</p>`:''}
+      ${def?`<div class="lbl">${tr('Définition','Definition')}</div><p>${esc(def)}</p>`:''}
+      <div class="lbl">${tr('Trajectoire','Trajectory')}</div><svg id="dgch" height="170" role="img" aria-label="trajectory"></svg><div class="legd" style="font-size:12px"><span><i style="background:var(--ref)"></i>${tr('Référence','Baseline')}</span>${G.dec.length?`<span><i style="background:var(--em)"></i>${tr('Votre partie','Your game')}</span>`:''}</div>`;
+    const ns=v.e.map(x=>x[1]); if(!ns.length) return;
+    const R0=E.run({},ns,8); const S=ns.map((n,j)=>({t:R0.time,y:R0[n],c:'var(--ref)',w:1.5,dash:j>0,lab:v.e[j][0]!=='None'?v.e[j][0]:''}));
+    if(G.dec.length){const p=params(G.dec[0].v),sc=G.dec.slice(1).map(d=>({t:d.t,params:params(d.v)}));const R1=E.run(p,ns,8,sc);const N=cut(R1,Math.min(G.year,2100));ns.forEach((n,j)=>S.push({t:R1.time.slice(0,N),y:R1[n].slice(0,N),c:j?'var(--pkd)':'var(--em)',w:2.5}))}
+    chart($('dgch'),S,{});
+  }
+  async function search(q){q=q.trim().toLowerCase(); g.querySelectorAll('.el').forEach(x=>x.classList.remove('hit')); if(q.length<2){$('dghits').textContent='';return}
+    const hits=D.idx.filter(r=>r[0].toLowerCase().includes(q)||r[1].toLowerCase().includes(q));
+    const ex=hits.find(r=>r[0].toLowerCase()===q||r[1].toLowerCase()===q)||(hits.length===1?hits[0]:null);
+    if(ex){const [n,fr,i,k]=ex; await loadMod(i); if(D.mods[i]!==cur){cur=D.mods[i];mods();draw();}
+      const e=MODS[i].el.find(e=>e.k===k); if(e){vb={x:e.x-300,y:e.y-200,w:600,h:600*box.clientHeight/box.clientWidth};setVB();} pick(k);}
+    g.querySelectorAll('.el').forEach(x=>{const v=V(x.dataset.k); if(v&&(v.n.toLowerCase().includes(q)||(v.fr||'').toLowerCase().includes(q))) x.classList.add('hit')});
+    $('dghits').textContent=`${hits.length} variable(s)`;}
+  $('dgq').addEventListener('change',e=>search(e.target.value)); $('dgq').addEventListener('input',e=>{if(!e.target.value) search('')});
+  function mods(){ $('dgmods').innerHTML=D.mods.map(m=>`<button class="btn" data-m="${esc(m)}" aria-pressed="${m===cur}">${esc((MT[m]||[m,m])[lang==='fr'?0:1])}</button>`).join(''); }
+  $('dgmods').addEventListener('click',async e=>{const b=e.target.closest('button[data-m]');if(!b)return;cur=b.dataset.m;mods();const i=D.mods.indexOf(cur);if(!MODS[i]){g.innerHTML='';$('dghits').textContent=tr('Chargement…','Loading…');await loadMod(i);$('dghits').textContent='';}draw();fit(true)});
+  function intro(){ $('t7').innerHTML=tr(`<h2>Les diagrammes du modèle</h2><p class="lead">Les huit modules de LUIZ, tels qu'ils sont dessinés dans Stella. Cliquez sur une variable pour lire son équation, sa définition et sa trajectoire.</p><p class="note">Faites glisser pour vous déplacer, molette ou boutons pour zoomer. Les cercles en pointillé gris sont des alias (variables définies dans un autre module).</p>`,`<h2>The model's diagrams</h2><p class="lead">LUIZ's eight modules, as drawn in Stella. Click a variable to read its equation, definition and trajectory.</p><p class="note">Drag to move, wheel or buttons to zoom. Grey dashed circles are aliases (variables defined in another module).</p>`); $('dgq').placeholder=tr('Rechercher une variable','Search a variable'); }
+  let idxP=null;
+  const loadIdx=()=>idxP||(idxP=getJ('dg/index.json').then(x=>{D=x;$('dglist').innerHTML=[...new Set(x.idx.flatMap(r=>[r[0],r[1]].filter(Boolean)))].sort().map(n=>`<option value="${esc(n)}">`).join('');return x}));
+  async function show(){ intro(); const first=!D; if(first) $('dgside').textContent=tr('Chargement des diagrammes…','Loading diagrams…');
+    await loadIdx(); if(!cur) cur=D.mods[1]; await loadMod(D.mods.indexOf(cur)); mods(); draw(); if(first||!g.dataset.fit){fit(true);g.dataset.fit=1} side(); }
+  function prefetch(){ loadIdx().then(async()=>{ for(const i of [1,0,2,3,4,5,6,7]) { try{ await loadMod(i) }catch(e){} } }).catch(()=>{}); }
+  return {show,prefetch};
+})();
+
+
+/* ---------- routing, language ---------- */
+const ACTS=['decouvrir','principes','diagrammes','reference','gouverner','bilan','libre'];
+let freeReady=false;
+function show(){ const a=ACTS.includes(location.hash.slice(1))?location.hash.slice(1):'decouvrir';
+  document.querySelectorAll('section[data-act]').forEach(s=>s.classList.toggle('on',s.dataset.act===a));
+  document.querySelectorAll('nav.acts a').forEach(x=>x.toggleAttribute('aria-current',x.dataset.a===a)); document.querySelectorAll('nav.acts a[aria-current]').forEach(x=>x.setAttribute('aria-current','page'));
+  if(a==='diagrammes') DG.show(); if(a==='reference') renderRef(); if(a==='gouverner') renderGame(); if(a==='bilan') renderBilan();
+  if(a==='libre'){ if(!freeReady){freeReady=true;fillPreset();drawCtls();computeFree()} else renderFree(); }
+  window.scrollTo(0,0);
+}
+function renderStatic(){
+  $('t1').innerHTML=ACT1[lang]; $('t2').innerHTML=ACT2[lang][0]; $('t2b').innerHTML=ACT2[lang][1];
+  $('ovimg').src=`img/${lang}/overview.png`;
+  $('car').innerHTML=LOOPS.map(([f,k,c,fr,en],i)=>`<figure><img src="img/${lang}/loop_${f}.png" alt="${esc(c+' '+(lang==='fr'?fr:en))}" loading="lazy" width="609" height="351"><figcaption><span class="kind ${k}">${c}</span> ${esc(lang==='fr'?fr:en)} · ${esc(k==='r'?tr('boucle renforçante','reinforcing loop'):tr('boucle équilibrante','balancing loop'))}</figcaption></figure>`).join('');
+  carPos();
+}
+const car=$('car');
+function carPos(){const w=car.firstElementChild?car.firstElementChild.getBoundingClientRect().width+16:1;$('cpos').textContent=`${Math.min(LOOPS.length,Math.round(car.scrollLeft/w)+1)} / ${LOOPS.length}`}
+car.addEventListener('scroll',()=>carPos(),{passive:true});
+const step=d=>{const w=car.firstElementChild.getBoundingClientRect().width+16;car.scrollTo({left:car.scrollLeft+d*w,behavior:'smooth'})};
+$('cprev').addEventListener('click',()=>step(-1));$('cnext').addEventListener('click',()=>step(1));
+car.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}});
+function setLang(l){lang=l;document.documentElement.lang=l;$('lfr').setAttribute('aria-pressed',l==='fr');$('len').setAttribute('aria-pressed',l==='en');document.querySelectorAll('[data-i]').forEach(e=>{const t=T[l][e.dataset.i];if(t) e.textContent=t});ls.set('luizLang',l);renderStatic(); if(freeReady){fillPreset();drawCtls()} show()}
+$('lfr').addEventListener('click',()=>setLang('fr'));$('len').addEventListener('click',()=>setLang('en'));
+addEventListener('hashchange',show);
+gameRun();
+setLang(ls.get('luizLang','fr'));
+setTimeout(()=>DG.prefetch(),1500);
+let lastW=document.body.clientWidth;
+const ro=new ResizeObserver(()=>{const w=document.body.clientWidth; if(Math.abs(w-lastW)<20) return; lastW=w; const a=location.hash.slice(1); if(a==='reference') renderRef(); else if(a==='gouverner') renderGame(); else if(a==='bilan') renderBilan(); else if(a==='libre') renderFree();}); ro.observe(document.body);
+}
+</script>
+</body>
+</html>
