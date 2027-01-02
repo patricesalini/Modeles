@@ -1,0 +1,5 @@
+Simulateur SimPacTrans (JavaScript)
+
+Ouvrir index.html dans un navigateur (double-clic) : aucun serveur n'est nécessaire.
+Pour le mettre en ligne, déposer ce dossier tel quel sur un hébergement de pages statiques.
+Le calcul prend quelques secondes : modifier les leviers puis cliquer sur « Calculer ».
